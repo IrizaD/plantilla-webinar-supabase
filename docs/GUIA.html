@@ -1,0 +1,842 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manual del embudo de webinar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;600;700&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+  /* Paleta neutra: la misma del sitio (globals.css). Papel claro, tinta casi
+     negra, un solo acento verde. Cámbiala junto con la del sitio si quieres. */
+  :root{
+    --papel:#f7f7f4; --papel-2:#eeeee8; --tarjeta:#ffffff;
+    --tinta:#15181a; --texto:#34383b; --gris:#4f5458; --gris-claro:#6b7075;
+    --acento:#1d6a4e; --acento-hover:#17573f; --rotulo:#2a5a47; --oro:#d08a12;
+    --borde:rgba(21,24,26,.12); --acento-suave:rgba(29,106,78,.09);
+    --alerta:#b42318; --alerta-suave:rgba(180,35,24,.07);
+    --sombra:0 1px 2px rgba(21,24,26,.05),0 8px 24px rgba(21,24,26,.05);
+    --display:'Schibsted Grotesk',system-ui,sans-serif; --body:Figtree,system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--papel);color:var(--texto);font-family:var(--body);font-size:16px;line-height:1.65;padding-inline:16px;-webkit-font-smoothing:antialiased}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+  .marco{max-width:1240px;margin-inline:auto;display:grid;grid-template-columns:264px minmax(0,1fr);gap:44px;padding-block:24px 96px}
+  @media (max-width:900px){.marco{grid-template-columns:1fr;gap:24px;padding-top:12px}}
+
+  /* ── Portada ── */
+  .portada{grid-column:1/-1;position:relative;overflow:hidden;border-radius:28px;border:1px solid var(--borde);padding:44px 48px 40px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:36px;align-items:end;box-shadow:var(--sombra);
+    background:radial-gradient(120% 140% at 0% 0%,rgba(29,106,78,.10),transparent 55%),var(--tarjeta)}
+  @media (max-width:900px){.portada{grid-template-columns:1fr;padding:28px 22px 24px;border-radius:22px}}
+    .portada .ojo{font:700 12px/1 var(--body);letter-spacing:.24em;text-transform:uppercase;color:var(--rotulo);margin:0 0 16px}
+  .portada h1{font-family:var(--display);font-weight:700;font-size:clamp(34px,4.8vw,58px);line-height:.98;margin:0 0 16px;text-wrap:balance;letter-spacing:-.045em;color:var(--tinta);max-width:16ch}
+  .portada h1 span{color:var(--acento)}
+  .portada p{max-width:58ch;margin:0;color:var(--texto);font-size:17px}
+  .progreso{background:var(--tarjeta);border:1px solid var(--borde);border-radius:22px;padding:18px 20px;}
+  .progreso .n{font:700 44px/1 var(--display);letter-spacing:-.04em;color:var(--tinta);font-variant-numeric:tabular-nums}
+  .progreso .n small{font:600 12px var(--body);color:var(--gris);letter-spacing:.14em;text-transform:uppercase;margin-left:8px}
+  .barra{height:8px;background:rgba(21,24,26,.18);border-radius:99px;overflow:hidden;margin:14px 0 8px}
+  .barra i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acento),var(--oro));border-radius:99px;transition:width .4s ease}
+  .progreso .sub{font-size:13px;color:var(--gris);margin:0}
+
+  /* ── Nav lateral ── */
+  nav.lado{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);overflow:auto}
+  @media (max-width:900px){nav.lado{position:static;max-height:none}}
+  nav.lado ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+  nav.lado a{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:10px;padding:9px 12px;border-radius:999px;color:var(--gris);text-decoration:none;font-size:14px;font-weight:500;border:1px solid transparent}
+  nav.lado a:hover,nav.lado a:focus-visible{background:rgba(21,24,26,.04);color:var(--tinta);outline:none}
+  nav.lado a.activa{background:var(--acento-suave);border-color:rgba(29,106,78,.35);color:var(--tinta);font-weight:600}
+  nav.lado a b{font:600 12px var(--mono);color:var(--rotulo);width:28px}
+  nav.lado a .cnt{font:600 11px var(--mono);color:var(--gris);font-variant-numeric:tabular-nums}
+  nav.lado a .cnt.listo{color:var(--oro)}
+  nav.lado .ficha-link{margin-top:14px;padding-top:14px;border-top:1px solid var(--borde)}
+  nav.lado .ficha-link a{color:var(--acento);font-size:14px;font-weight:600;text-decoration:none}
+
+  /* ── Contenido ── */
+  main{min-width:0}
+  section.modulo{padding:44px 0 52px;border-bottom:1px solid var(--borde)}
+  section.modulo:first-child{padding-top:8px}
+  .cabecera{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:baseline;margin-bottom:8px}
+  .cabecera .num{font:600 13px var(--mono);color:var(--rotulo);letter-spacing:.12em;padding-top:6px}
+  .cabecera h2{font-family:var(--display);font-weight:700;font-size:clamp(28px,3.2vw,40px);line-height:1.02;margin:0;text-wrap:balance;letter-spacing:-.04em;color:var(--tinta)}
+  .cabecera .meta{grid-column:2;color:var(--gris);font-size:13.5px;margin:0}
+  h3{font-family:var(--display);font-weight:700;font-size:22px;letter-spacing:-.02em;color:var(--tinta);margin:32px 0 10px;line-height:1.15}
+  h4{font:700 12px var(--body);letter-spacing:.2em;text-transform:uppercase;color:var(--rotulo);margin:28px 0 8px}
+  p,li{max-width:68ch}
+  p{margin:0 0 14px}
+  ul,ol{padding-left:22px;margin:0 0 14px}
+  li{margin:6px 0}
+  a{color:var(--acento)}
+  strong{font-weight:700;color:var(--tinta)}
+  em{color:var(--tinta);font-style:italic}
+  code{font:500 13.5px/1.5 var(--mono);background:rgba(29,106,78,.14);color:var(--tinta);padding:1px 6px;border-radius:6px;white-space:nowrap}
+  pre{background:#16211c;border:1px solid var(--borde);color:#d9dfdc;border-radius:16px;padding:16px 18px;overflow-x:auto;font:400 13.5px/1.6 var(--mono);margin:12px 0 18px;max-width:100%}
+  pre code{background:none;color:inherit;padding:0;white-space:pre}
+  pre .c{color:#a9b3ae}
+  pre .k{color:#7fd1ac}
+
+  table{border-collapse:collapse;width:100%;font-size:14.5px;margin:10px 0 18px}
+  .tabla{overflow-x:auto;max-width:100%;border:1px solid var(--borde);border-radius:16px;background:var(--tarjeta)}
+  th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--borde);vertical-align:top}
+  tr:last-child td{border-bottom:0}
+  th{font:700 11.5px var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--rotulo)}
+  td code{white-space:nowrap}
+
+  .nota,.ojo-con{border:1px solid;padding:14px 18px;border-radius:16px;margin:14px 0 18px;font-size:15px;}
+  .nota{border-color:rgba(29,106,78,.4);background:var(--acento-suave)}
+  .ojo-con{border-color:rgba(180,35,24,.45);background:var(--alerta-suave)}
+  .nota p,.ojo-con p{margin:0}
+  .nota .t,.ojo-con .t{display:block;font:700 11.5px var(--body);letter-spacing:.18em;text-transform:uppercase;margin-bottom:6px}
+  .nota .t{color:var(--acento)}.ojo-con .t{color:var(--alerta)}
+
+  /* Checklist */
+  .lista{background:var(--tarjeta);border:1px solid var(--borde);border-radius:22px;padding:8px 6px;margin:20px 0 8px;box-shadow:var(--sombra);}
+  .lista .cab{display:flex;justify-content:space-between;align-items:center;padding:8px 14px 10px;border-bottom:1px solid var(--borde);margin-bottom:4px}
+  .lista .cab b{font:700 11.5px var(--body);letter-spacing:.2em;text-transform:uppercase;color:var(--rotulo)}
+  .lista .cab span{font:600 12px var(--mono);color:var(--gris);font-variant-numeric:tabular-nums}
+  .lista label{display:grid;grid-template-columns:22px 1fr;gap:12px;align-items:start;padding:10px 14px;border-radius:12px;cursor:pointer;font-size:15px;line-height:1.5;color:var(--texto)}
+  .lista label:hover{background:rgba(21,24,26,.03)}
+  .lista input{appearance:none;width:20px;height:20px;margin-top:2px;border:2px solid rgba(21,24,26,.5);border-radius:6px;background:transparent;cursor:pointer;display:grid;place-items:center;transition:background .15s,border-color .15s}
+  .lista input:focus-visible{outline:3px solid rgba(29,106,78,.55);outline-offset:2px}
+  .lista input:checked{background:var(--oro);border-color:var(--oro)}
+  .lista input:checked::after{content:"";width:6px;height:11px;border:solid #15181a;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+  .lista input:checked+span{color:var(--gris);text-decoration:line-through;text-decoration-color:rgba(21,24,26,.4)}
+  .lista label span small{display:block;color:var(--gris);font-size:13px;margin-top:2px}
+
+  /* Ficha */
+  .ficha{background:var(--tarjeta);border:1px solid var(--borde);border-radius:22px;padding:22px 24px;box-shadow:var(--sombra);margin-top:12px;}
+  .ficha .campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px 18px}
+  .ficha label{display:flex;flex-direction:column;gap:6px;font:700 11px var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--rotulo)}
+  .ficha input{font:500 15px var(--body);color:var(--tinta);background:rgba(238,238,232,.7);border:1px solid var(--borde);border-radius:12px;padding:10px 12px;min-width:0}
+  .ficha input:focus{outline:3px solid rgba(29,106,78,.45);outline-offset:1px;border-color:var(--acento)}
+  .ficha .pie{font-size:13px;color:var(--gris);margin:12px 0 0}
+
+  /* Diagrama */
+  .diagrama{background:var(--tarjeta);border:1px solid var(--borde);border-radius:22px;padding:16px;margin:16px 0 22px;overflow-x:auto;}
+  .diagrama svg{display:block;width:100%;min-width:560px;height:auto;font-family:var(--body)}
+  .diagrama .caja{fill:rgba(238,238,232,.7);stroke:var(--borde);stroke-width:1.2}
+  .diagrama .caja.p{fill:rgba(29,106,78,.16);stroke:var(--acento)}
+  .diagrama .caja.a{fill:rgba(208,138,18,.1);stroke:var(--oro)}
+  .diagrama text{fill:var(--tinta);font-size:12.5px}
+  .diagrama text.t{font-weight:700;font-size:13.5px;font-family:var(--display)}
+  .diagrama text.s{fill:var(--gris);font-size:11.5px}
+  .diagrama .fl{stroke:var(--gris);stroke-width:1.4;fill:none;marker-end:url(#flecha)}
+  .diagrama .fl.p{stroke:var(--acento)}
+
+  /* Flujo de etiquetas */
+  .flujo{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0 20px}
+  .paso{background:var(--tarjeta);border:1px solid var(--borde);border-radius:16px;padding:14px 16px;box-shadow:var(--sombra);}
+  .paso .k{font:600 11px var(--mono);color:var(--rotulo);letter-spacing:.06em}
+  .paso .r{font-family:var(--display);font-weight:700;color:var(--tinta);margin:6px 0 8px}
+  .paso .e{font:500 12.5px var(--mono);color:var(--texto);line-height:1.5}
+  .paso .e i{display:block;font-style:normal}
+
+  .prompt{background:rgba(238,238,232,.55);border:1px dashed rgba(29,106,78,.5);border-radius:16px;padding:14px 18px;margin:10px 0 16px;font-size:15px}
+  .prompt b{display:block;font:700 11px var(--body);letter-spacing:.18em;text-transform:uppercase;color:var(--acento);margin-bottom:5px}
+
+  /* Enlaces que se arman con tu ficha (tu Supabase, tu sitio, tu repo) */
+  a.vivo{white-space:nowrap}
+  a.vivo::after{content:" ↗";font-size:.85em;opacity:.8}
+  a.vivo.sin-dato{color:var(--texto);text-decoration:underline dotted;cursor:help}
+  .enlaces{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:14px 0 22px}
+  .enlaces .grupo{background:var(--tarjeta);border:1px solid var(--borde);border-radius:16px;padding:14px 16px;}
+  .enlaces .grupo b{display:block;font:700 11px var(--body);letter-spacing:.18em;text-transform:uppercase;color:var(--rotulo);margin-bottom:8px}
+  .enlaces .grupo a{display:block;padding:4px 0;font-size:14.5px;text-decoration:none}
+  .enlaces .grupo a:hover{text-decoration:underline}
+  .enlaces .grupo small{display:block;color:var(--gris);font-size:12.5px;margin-top:6px;line-height:1.45}
+  nav.lado .rapidos{margin-top:14px;padding-top:14px;border-top:1px solid var(--borde);display:flex;flex-direction:column;gap:7px}
+  nav.lado .rapidos b{font:700 10.5px var(--body);letter-spacing:.18em;text-transform:uppercase;color:var(--gris)}
+  nav.lado .rapidos a{display:block;padding:0;border:0;border-radius:0;color:var(--acento);font-size:13.5px;font-weight:500;text-decoration:none}
+  nav.lado .rapidos a:hover{background:none;text-decoration:underline}
+  @media (max-width:900px){nav.lado .rapidos{display:none}}
+  .pie-doc a{color:var(--acento)}
+  .pie-doc{grid-column:1/-1;padding-top:28px;color:var(--gris);font-size:13px;border-top:1px solid var(--borde)}
+
+  /* ── Capturas de pantalla reales ── */
+  .captura{border:1px solid var(--borde);border-radius:16px;overflow:hidden;margin:14px 0 22px;background:var(--papel-2);box-shadow:var(--sombra)}
+  .captura .ventana{max-height:520px;overflow-y:auto;overscroll-behavior:contain}
+  .captura img{display:block;width:100%;height:auto}
+  .captura figcaption{font-size:13px;color:var(--gris);padding:10px 14px;border-top:1px solid var(--borde)}
+  .captura figcaption b{color:var(--tinta);font-weight:600}
+  .dos-capturas{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:14px;align-items:start}
+  @media (max-width:700px){.dos-capturas{grid-template-columns:1fr}}
+
+  /* ── Lo único que haces tú ── */
+  .tu{border:1px solid rgba(208,138,18,.45);background:rgba(208,138,18,.08);padding:14px 18px;border-radius:16px;margin:14px 0 18px;font-size:15px;}
+  .tu .t{display:block;font:700 11.5px var(--body);letter-spacing:.18em;text-transform:uppercase;margin-bottom:6px;color:var(--oro)}
+  .tu ol,.tu ul{margin:0;padding-left:20px}
+  .tu p{margin:0 0 6px}
+
+  /* ── Prompt copiable ── */
+  .prompt{position:relative;padding-right:84px;white-space:pre-line}
+  .prompt b{white-space:normal}
+  .prompt .copiar{position:absolute;top:10px;right:10px;font:600 11px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--acento);background:rgba(29,106,78,.12);border:1px solid rgba(29,106,78,.4);border-radius:999px;padding:6px 12px;cursor:pointer;min-height:32px}
+  .prompt .copiar:hover,.prompt .copiar:focus-visible{background:rgba(29,106,78,.28);color:var(--tinta);outline:none}
+  .prompt .copiar.ok{color:var(--oro);border-color:rgba(208,138,18,.5)}
+  .prompt .texto{display:block}
+
+  .ritmo{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0 20px}
+  .ritmo .paso .k{color:var(--oro)}
+
+  /* ── Pasos: quién hace cada uno ── */
+  .para{font-size:17px;color:var(--tinta);max-width:66ch;margin:6px 0 22px}
+  ol.pasos{list-style:none;padding:0;margin:0 0 20px;counter-reset:paso;display:flex;flex-direction:column;gap:12px}
+  ol.pasos>li{counter-increment:paso;position:relative;max-width:none;margin:0;padding:16px 18px 16px 62px;background:var(--tarjeta);border:1px solid var(--borde);border-radius:16px;}
+  ol.pasos>li::before{content:counter(paso);position:absolute;left:16px;top:14px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:700 14px var(--mono);color:var(--tinta);background:rgba(21,24,26,.18);border:1px solid var(--borde)}
+  ol.pasos>li.claude{border-color:rgba(29,106,78,.45)}
+  ol.pasos>li.claude::before{background:var(--acento);border-color:var(--acento);color:#fff}
+  ol.pasos>li.tu-paso{border-color:rgba(208,138,18,.4)}
+  ol.pasos>li.tu-paso::before{background:rgba(208,138,18,.9);border-color:var(--oro);color:#15181a}
+  .quien{display:inline-block;font:700 10.5px var(--body);letter-spacing:.16em;text-transform:uppercase;margin-right:10px;padding:3px 9px;border-radius:999px;vertical-align:2px}
+  .quien.c{color:#ffffff;background:var(--acento)}
+  .quien.t{color:#15181a;background:var(--oro)}
+  ol.pasos>li>p{margin:0 0 10px;max-width:70ch}
+  ol.pasos>li>p:last-child{margin-bottom:0}
+  ol.pasos>li .prompt{margin:10px 0 0}
+  ol.pasos>li ul{margin:8px 0 0}
+  ol.pasos>li pre{margin:10px 0 0}
+  @media (max-width:560px){ol.pasos>li{padding:54px 16px 16px}ol.pasos>li::before{top:12px}}
+  details.falla{border:1px solid var(--borde);border-radius:16px;background:rgba(238,238,232,.5);margin:14px 0 18px;padding:0 18px}
+  details.falla summary{cursor:pointer;padding:13px 0;font:600 14.5px var(--body);color:var(--texto);list-style:none}
+  details.falla summary::before{content:"+";display:inline-block;width:20px;color:var(--rotulo);font-weight:700}
+  details.falla[open] summary::before{content:"–"}
+  details.falla summary::-webkit-details-marker{display:none}
+  details.falla ul{margin:0 0 14px}
+  .leyenda-pasos{display:flex;flex-wrap:wrap;gap:10px 22px;margin:12px 0 22px;font-size:14.5px;color:var(--texto)}
+  .en-clase{margin:4px 0 18px;padding:12px 16px;border-left:3px solid var(--rotulo);background:rgba(29,106,78,.06);border-radius:0 12px 12px 0;font-size:14.5px;color:var(--texto);max-width:none}
+  .en-clase b{display:inline-block;font:700 10.5px var(--body);letter-spacing:.18em;text-transform:uppercase;color:var(--rotulo);margin-right:10px}
+</style>
+</head>
+<body>
+<div class="marco">
+
+  <header class="portada">
+    <div>
+      <p class="ojo">Manual de trabajo · Plantilla de embudo de webinar</p>
+      <h1>Tu embudo de webinar, construido desde <span>Claude Code</span></h1>
+      <p>Tú decides y apruebas. Claude escribe, corre y publica. Cada módulo te dice para qué sirve la pieza, los pasos en orden y el texto exacto que le pegas a Claude.</p>
+    </div>
+    <div class="progreso" aria-live="polite">
+      <div class="n"><span id="p-hecho">0</span><small>de <span id="p-total">0</span> pasos</small></div>
+      <div class="barra"><i id="p-barra"></i></div>
+      <p class="sub" id="p-sub">Empieza por el módulo 0.</p>
+    </div>
+  </header>
+
+  <nav class="lado" aria-label="Módulos">
+    <ol id="nav-lista"></ol>
+    <div class="ficha-link"><a href="#ficha" style="font-size:14px;font-weight:600">Mi ficha del proyecto →</a></div>
+    <div class="rapidos">
+      <b>Enlaces</b>
+      <a class="vivo" data-supa="editor" target="_blank" rel="noopener">Mis datos en Supabase</a>
+      <a href="https://resend.com/emails" target="_blank" rel="noopener">Mis correos en Resend ↗</a>
+      <a class="vivo" data-sitio="/admin" target="_blank" rel="noopener">Mi panel</a>
+      <a class="vivo" data-sitio="/api/salud" target="_blank" rel="noopener">La salud de mi sitio</a>
+      <a class="vivo" data-repo="" target="_blank" rel="noopener">Mi repositorio</a>
+    </div>
+  </nav>
+
+  <main>
+
+  <!-- ═══ 00 ═══ -->
+  <section class="modulo" id="m0" data-titulo="Qué vas a construir">
+    <div class="cabecera"><span class="num">00</span><h2>Qué vas a construir</h2><p class="meta">Diez minutos de lectura.</p></div>
+
+    <p class="para">Un embudo completo para dar una clase en vivo y vender al final: la gente se registra, recibe sus correos y recordatorios, entra a la sala, ve tu oferta, y tú lo ves todo en tu panel.</p>
+
+    <div class="dos-capturas">
+      <figure class="captura"><img src="assets/capturas/landing-hero.jpg" alt="La página de registro de la plantilla: titular, promesa y formulario de nombre, correo y WhatsApp" width="1440" height="900" loading="lazy"><figcaption><b>La página de registro</b> de la plantilla. La tuya va a ser igual, con tu copy y tus colores.</figcaption></figure>
+      <figure class="captura"><img src="assets/capturas/movil-landing.jpg" alt="La misma página vista en un teléfono" width="780" height="1688" loading="lazy"><figcaption>En el teléfono, que es donde llega la mayoría.</figcaption></figure>
+    </div>
+
+    <h3>Las piezas y para qué sirven</h3>
+    <div class="tabla"><table>
+      <thead><tr><th>Pieza</th><th>Para qué sirve</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Página de registro</strong></td><td>Convierte visitas en registrados: nombre, correo y WhatsApp.</td></tr>
+        <tr><td><strong>Página de gracias</strong></td><td>Confirma el lugar y hace que agenden la clase y entren a tu grupo de WhatsApp.</td></tr>
+        <tr><td><strong>La puerta de la sala</strong></td><td>El enlace que mandas el día de la clase. Pasa lista y abre tu Zoom.</td></tr>
+        <tr><td><strong>La oferta</strong></td><td>Presenta tu programa módulo por módulo y lleva a pagar.</td></tr>
+        <tr><td><strong>El panel</strong></td><td>Donde cambias fecha, hora, enlaces y precio cada semana, y ves tus números por clase.</td></tr>
+        <tr><td><strong>Supabase</strong></td><td>Tu base de datos: guarda a cada registrado, sabe quién entró a la sala y quién pagó. Además es el reloj que dispara los recordatorios.</td></tr>
+        <tr><td><strong>Resend</strong></td><td>Manda los correos: la confirmación y los recordatorios, desde tu propio dominio.</td></tr>
+        <tr><td><strong>Meta Pixel</strong></td><td>Le dice a tus anuncios quién se registró y quién asistió, para que aprendan.</td></tr>
+        <tr><td><strong>Claude Code</strong></td><td>Construye, prueba y publica todo esto por ti. Tú le pides.</td></tr>
+        <tr><td><strong>GitHub y Vercel</strong></td><td>Donde se guarda tu sitio y donde vive publicado. Claude los maneja.</td></tr>
+      </tbody>
+    </table></div>
+    <p>Todo empieza gratis. El único servicio que vas a querer pagar cuando lances con anuncios es Resend: su plan gratis manda 100 correos al día.</p>
+
+    <h3>Cómo leer este manual</h3>
+    <p>Cada módulo tiene lo mismo: <strong>para qué sirve</strong>, <strong>los pasos</strong> en orden y una lista de <strong>listo cuando</strong>. Cada paso dice quién lo hace:</p>
+    <div class="leyenda-pasos">
+      <span><span class="quien c">Claude</span>Copias el texto y se lo pegas a Claude Code. Cambia lo que va entre [corchetes].</span>
+      <span><span class="quien t">Tú</span>Un clic que nadie puede dar por ti, en Supabase, Resend, Vercel o Meta.</span>
+    </div>
+
+    <h3>Las cuentas que vas a usar</h3>
+    <div class="enlaces">
+      <div class="grupo"><b>Para construir</b>
+        <a href="https://claude.ai" target="_blank" rel="noopener">Claude ↗</a>
+        <a href="https://github.com/signup" target="_blank" rel="noopener">GitHub: crear cuenta ↗</a>
+        <a href="https://vercel.com/signup" target="_blank" rel="noopener">Vercel: crear cuenta ↗</a>
+        <small>En Vercel entra con tu cuenta de GitHub: quedan ligadas desde el principio.</small>
+      </div>
+      <div class="grupo"><b>Para operar</b>
+        <a href="https://supabase.com/dashboard" target="_blank" rel="noopener">Supabase ↗</a>
+        <a href="https://resend.com/signup" target="_blank" rel="noopener">Resend: crear cuenta ↗</a>
+        <a href="https://business.facebook.com/events_manager2" target="_blank" rel="noopener">Meta: Administrador de eventos ↗</a>
+        <small>En Supabase también puedes entrar con tu cuenta de GitHub.</small>
+      </div>
+    </div>
+    <p>Algunos enlaces del manual abren <strong>tus</strong> propias pantallas: tu Supabase, tu panel, tu repositorio. Se arman con lo que escribas en <a href="#ficha">tu ficha</a>. Mientras falte un dato se ven punteados.</p>
+
+    <div class="lista" data-modulo="m0">
+      <div class="cab"><b>Antes de empezar</b><span></span></div>
+      <label><input type="checkbox" id="c-0-2"><span>Tengo cuenta en GitHub y en Vercel</span></label>
+      <label><input type="checkbox" id="c-0-3"><span>Tengo suscripción de Claude</span></label>
+      <label><input type="checkbox" id="c-0-6"><span>Tengo un dominio propio <small>Lo necesitas para mandar correos desde tu nombre. Si aún no lo tienes, puedes avanzar hasta el módulo 07.</small></span></label>
+      <label><input type="checkbox" id="c-0-5"><span>Tengo Meta Business con un pixel <small>Solo si vas a pautar.</small></span></label>
+      <label><input type="checkbox" id="c-0-4"><span>Sé qué voy a enseñar y qué voy a ofrecer al final <small>No hace falta el copy final. Hace falta el tema y el precio.</small></span></label>
+    </div>
+  </section>
+
+  <!-- ═══ 01 ═══ -->
+  <section class="modulo" id="m1" data-titulo="Cómo se trabaja con Claude">
+    <div class="cabecera"><span class="num">01</span><h2>Cómo se trabaja con Claude</h2><p class="meta">Cinco minutos. Es el método de todo el manual.</p></div>
+
+    <p class="para">Claude Code es Claude dentro de tu computadora: lee tu proyecto, escribe los archivos, corre los comandos y publica. Le hablas en español, como a alguien de tu equipo.</p>
+
+    <ol class="pasos">
+      <li><p><strong>Le pides.</strong> En el chat de Claude, dentro de VS Code, pegas el texto del manual o le escribes lo que quieres. No sigues menús: él da los pasos.</p></li>
+      <li><p><strong>Apruebas.</strong> Antes de correr algo te lo muestra y espera tu aprobación. Tú sigues teniendo el control.</p></li>
+      <li><p><strong>Lo ves.</strong> Le pides "arranca el sitio" y lo abres en tu navegador.</p></li>
+      <li><p><strong>Lo publicas.</strong> Le dices "súbelo" y en un par de minutos está en tu dominio (desde el módulo 11).</p></li>
+    </ol>
+
+    <h3>Cómo se pide bien</h3>
+    <div class="prompt"><b>Con contexto y con el resultado que esperas</b><span class="texto">Mi clase se llama "[nombre]". La doy para [audiencia] que tiene [problema]. Reescribe el titular de la página de registro con mi voz y dime qué quedó.</span></div>
+    <div class="prompt"><b>Pegando lo que ves</b><span class="texto">Me sale este error: [pega el error]. ¿Qué es y qué hago?</span></div>
+
+    <div class="nota"><span class="t">Cuando le pegues una llave o una contraseña</span><p>Claude corre en tu computadora y guarda tus llaves en un archivo privado del proyecto (<code>.env.local</code>) que <strong>nunca se sube a internet</strong>. Los textos del manual ya le piden que no las repita en pantalla.</p></div>
+
+    <div class="nota"><span class="t">Lo que cambia cada semana no se le pide a Claude</span><p>Fecha, hora, enlace de Zoom, precio y pixel se cambian en tu panel (módulo 05). Si se lo pides a Claude, te va a mandar ahí.</p></div>
+
+    <div class="lista" data-modulo="m1">
+      <div class="cab"><b>Listo cuando</b><span></span></div>
+      <label><input type="checkbox" id="c-1-1"><span>Entiendo que le pido a Claude y apruebo lo que propone</span></label>
+      <label><input type="checkbox" id="c-1-2"><span>Sé que lo semanal (fecha, enlaces, precio) va en el panel, no en Claude</span></label>
+    </div>
+  </section>
+
+  <!-- ═══ 02 ═══ -->
+  <section class="modulo" id="m2" data-titulo="Tu taller">
+    <div class="cabecera"><span class="num">02</span><h2>Tu taller</h2><p class="meta">Veinte minutos, una sola vez. El único módulo con instalaciones a mano.</p></div>
+
+    <p class="para">Dejas tu computadora lista para que Claude pueda trabajar: un editor, Claude instalado, y tus cuentas de GitHub y Vercel conectadas.</p>
+
+    <ol class="pasos">
+      <li class="tu-paso"><p><span class="quien t">Tú</span>Instala <a href="https://code.visualstudio.com" target="_blank" rel="noopener">Visual Studio Code ↗</a>.</p></li>
+      <li class="tu-paso"><p><span class="quien t">Tú</span>Instala <a href="https://nodejs.org" target="_blank" rel="noopener">Node.js ↗</a>, la versión marcada <strong>LTS</strong>. Si ya tenías uno viejo, instala la LTS encima.</p></li>
+      <li class="tu-paso"><p><span class="quien t">Tú</span>Instala la extensión <a href="https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code" target="_blank" rel="noopener">Claude Code ↗</a> en VS Code. Aparece el icono de Claude a la izquierda: ábrelo e inicia sesión con tu cuenta.</p></li>
+      <li class="tu-paso"><p><span class="quien t">Tú</span>En VS Code abre <em>Terminal → Nueva terminal</em>, pega esto y, al terminar, cierra y vuelve a abrir la terminal:</p>
+<pre><code><span class="c"># Mac</span>
+curl -fsSL https://claude.ai/install.sh | bash
+<span class="c"># Windows (PowerShell)</span>
+irm https://claude.ai/install.ps1 | iex</code></pre></li>
+      <li class="tu-paso"><p><span class="quien t">Tú</span>En VS Code, <em>Archivo → Abrir carpeta</em>, y elige la carpeta donde guardas tus proyectos.</p></li>
+      <li class="claude"><p><span class="quien c">Claude</span>Pega esto en el chat. Se va a abrir el navegador una o dos veces para que entres a GitHub y a Vercel y aceptes.</p>
+        <div class="prompt"><b>Conectar GitHub y Vercel</b><span class="texto">Revisa que tengo Node 22.18 o más nuevo y Git. Instala la CLI de GitHub (gh) y la CLI de Vercel si faltan (en Mac con Homebrew, en Windows con winget). Luego conéctalas a mis cuentas: corre gh auth login (GitHub.com, HTTPS, con el navegador) y vercel login, y avísame cada vez que tenga que aprobar algo en el navegador. Al final dime qué quedó conectado.</span></div></li>
+    </ol>
+
+    <details class="falla"><summary>Si algo falla</summary>
+      <ul>
+        <li><strong>"command not found: claude"</strong>. Cierra la terminal y ábrela de nuevo.</li>
+        <li><strong>Falta Homebrew</strong> (Mac). Claude te da el comando de <a href="https://brew.sh" target="_blank" rel="noopener">brew.sh ↗</a>: pégalo en la terminal y vuelve a pedirle lo mismo.</li>
+        <li><strong>No se abre el navegador</strong> para iniciar sesión. Copia la dirección que muestra la terminal y ábrela a mano.</li>
+      </ul>
+    </details>
+
+    <div class="lista" data-modulo="m2">
+      <div class="cab"><b>Listo cuando</b><span></span></div>
+      <label><input type="checkbox" id="c-2-1"><span>VS Code, Node y la extensión de Claude están instalados, con mi sesión iniciada</span></label>
+      <label><input type="checkbox" id="c-2-3"><span>Claude me confirmó que GitHub y Vercel quedaron conectados</span></label>
+    </div>
+  </section>
+
+  <!-- ═══ 03 ═══ -->
+  <section class="modulo" id="m3" data-titulo="Tu copia de la plantilla">
+    <div class="cabecera"><span class="num">03</span><h2>Tu copia de la plantilla</h2><p class="meta">Cinco minutos.</p></div>
+
+    <p class="para">Sacas tu propia copia de la plantilla. Es tuya para siempre: lo que cambies no toca la plantilla, y tu embudo no cambia porque alguien más cambió el suyo.</p>
+
+    <div class="nota"><span class="t">La plantilla es privada</span><p>Para copiarla, quien te la compartió tiene que invitar a tu usuario de GitHub. Acepta la invitación que te llega por correo (o en <a href="https://github.com/notifications" target="_blank" rel="noopener">tus notificaciones de GitHub ↗</a>) antes de seguir.</p></div>
+
+    <ol class="pasos">
+      <li class="claude"><p><span class="quien c">Claude</span>Cambia <code>webinar-mi-programa</code> por el nombre de tu webinar, en minúsculas y sin espacios.</p>
+        <div class="prompt"><b>Crear mi copia</b><span class="texto">Crea mi copia de la plantilla IrizaD/plantilla-webinar-supabase como repositorio PRIVADO llamado webinar-mi-programa en mi cuenta de GitHub (es un repositorio template: usa gh repo create con --template IrizaD/plantilla-webinar-supabase --private --clone). Clónalo dentro de esta carpeta, instala las dependencias con npm install y corre npm run diagnostico. Dime qué salió y qué falta.</span></div></li>
+      <li class="tu-paso"><p><span class="quien t">Tú</span>Abre la carpeta nueva en VS Code: <em>Archivo → Abrir carpeta → webinar-mi-programa</em>. Desde ahora Claude siempre trabaja ahí. Apunta tu repositorio en <a href="#ficha">tu ficha</a>.</p></li>
+      <li class="claude"><p><span class="quien c">Claude</span>Míralo funcionando en tu computadora.</p>
+        <div class="prompt"><b>Verlo correr</b><span class="texto">Arranca el sitio y dime en qué dirección lo abro. Luego explícame en tres líneas dónde está el copy que voy a cambiar.</span></div></li>
+    </ol>
+    <p>Vas a ver la plantilla con el copy de ejemplo. Todavía no guarda registros: eso empieza en el módulo 04. Para apagarlo: "detén el sitio".</p>
+
+    <div class="nota"><span class="t">Atajo: que Claude te lleve</span><p>Desde aquí puedes seguir este manual o escribirle a Claude <code>/instalar</code>: te lleva por los mismos pasos uno a uno, revisa cada uno antes de seguir y, si lo dejas a la mitad, retoma donde ibas. El manual te sirve para ver las pantallas y entender cada pieza.</p></div>
+
+    <details class="falla"><summary>Si algo falla</summary>
+      <ul>
+        <li><strong>"repository not found".</strong> No aceptaste la invitación, o GitHub tiene sesión en otra cuenta: pídele a Claude "revisa gh auth status y vuelve a conectarme".</li>
+        <li><strong>Error de sintaxis al instalar o al correr algo.</strong> Es Node viejo. Instala la LTS del módulo 02.</li>
+        <li><strong>Tu copia quedó pública.</strong> Pídele a Claude: "cambia mi repositorio a privado".</li>
+      </ul>
+    </details>
+
+    <div class="lista" data-modulo="m3">
+      <div class="cab"><b>Listo cuando</b><span></span></div>
+      <label><input type="checkbox" id="c-3-1"><span><a class="vivo" data-repo="" target="_blank" rel="noopener">Mi repositorio</a> existe en GitHub y es privado</span></label>
+      <label><input type="checkbox" id="c-3-3"><span>Abrí la carpeta nueva en VS Code y vi el sitio en mi navegador</span></label>
+    </div>
+  </section>
+
+  <!-- ═══ 04 ═══ -->
+  <section class="modulo" id="m4" data-titulo="Tu base de datos">
+    <div class="cabecera"><span class="num">04</span><h2>Tu base de datos</h2><p class="meta">Quince minutos. El paso más importante del manual.</p></div>
+
+    <p class="para">Creas tu proyecto en Supabase, que es donde va a quedar guardado cada registrado. Tú copias tres datos; Claude crea las tablas y revisa que todo conecte.</p>
+
+    <ol class="pasos">
+      <li class="tu-paso"><p><span class="quien t">Tú</span><strong>El proyecto.</strong> En <a href="https://supabase.com/dashboard/projects" target="_blank" rel="noopener">Supabase ↗</a>, <em>New project</em>. Ponle el nombre de tu webinar, elige la región más cercana a tu audiencia y, en <em>Database password</em>, toca <em>Generate a password</em> y <strong>cópiala a un lugar seguro</strong>: la vas a necesitar en el paso 4. Espera un par de minutos a que termine de crearse.</p></li>
+      <li class="tu-paso"><p><span class="quien t">Tú</span><strong>Su identificador.</strong> En la barra del navegador verás algo como <code>supabase.com/dashboard/project/abcdefghijklmnop</code>. Esas letras son el id de tu proyecto: escríbelo en <a href="#ficha">tu ficha</a> y los enlaces a Supabase de este manual abrirán el tuyo.</p></li>
+      <li class="tu-paso"><p><span class="quien t">Tú</span><strong>La dirección y la llave.</strong> En <a class="vivo" data-supa="settings/api-keys" target="_blank" rel="noopener">Project Settings → API Keys</a>, en la sección <em>Secret keys</em>, crea una llave nueva (o usa la que ya aparece) y cópiala: empieza con <code>sb_secret_</code>. La dirección de tu proyecto es <code>https://</code> + el id del paso 2 + <code>.supabase.co</code>.</p></li>
+      <li class="tu-paso"><p><span class="quien t">Tú</span><strong>La conexión directa.</strong> Arriba, toca el botón <em>Connect</em>, elige <em>Session pooler</em> y copia la cadena que empieza con <code>postgresql://</code>. Donde dice <code>[YOUR-PASSWORD]</code> va la contraseña del paso 1: se la das a Claude y él la pone.</p></li>
+      <li class="tu-paso"><p><span class="quien t">Tú</span><strong>La contraseña de tu panel.</strong> Una frase de 12 caracteres o más, con letras, números y <code>- _ . ! * + = @</code>. Sin espacios ni <code>$ # " '</code>. Ese panel descarga tus contactos: trátala como la de tu banco.</p></li>
+      <li class="claude"><p><span class="quien c">Claude</span>Pega todo junto.</p>
+        <div class="prompt"><b>Conectar mi base de datos</b><span class="texto">Estos son los datos de mi proyecto de Supabase. Dirección: [https://xxxx.supabase.co]. Llave secreta: [sb_secret_…]. Cadena de conexión del Session pooler: [postgresql://…] y la contraseña de la base es [……]. La contraseña de mi panel será: [mi-frase-larga]. Crea .env.local a partir de .env.example si no existe y escribe ahí SUPABASE_URL, SUPABASE_SECRET_KEY, SUPABASE_DB_URL (con la contraseña ya puesta en la cadena) y ADMIN_PASSWORD editando el archivo; no los pases como argumentos de un comando ni los repitas en pantalla. Luego corre npm run instalar. Si algo sale con ✗, explícame qué tengo que hacer y vuelve a correrlo cuando te diga.</span></div></li>
+    </ol>
+    <p>Claude crea en tu proyecto las tablas donde viven tus registrados, tus inscripciones por clase, tu configuración y los correos que ya salieron. Puedes correrlo las veces que quieras: solo crea lo que falta y nunca borra nada.</p>
+
+    <div class="nota"><span class="t">Tus datos solo los lee tu sitio</span><p>Las tablas quedan cerradas: nadie puede leerlas ni escribirlas desde el navegador. Solo tu sitio entra, con la llave secreta, que nunca sale de tu computadora ni de Vercel. Para verlas tú, entra a <a class="vivo" data-supa="editor" target="_blank" rel="noopener">Supabase → Table Editor</a>.</p></div>
+
+    <details class="falla"><summary>Si algo falla</summary>
+      <ul>
+        <li><strong>"La llave no entra" (401).</strong> Está mal copiada, o es la llave publicable (<code>sb_publishable_</code>) en vez de la secreta.</li>
+        <li><strong>"password authentication failed".</strong> La contraseña de la base no es la del paso 1. En <em>Project Settings → Database</em> puedes generar una nueva; dásela a Claude.</li>
+        <li><strong>No conecta a la base (tiempo agotado).</strong> Copiaste la conexión <em>Direct</em>; usa la de <em>Session pooler</em>.</li>
+        <li><strong>No quieres darle la cadena de conexión.</strong> Pídele a Claude: "dame el esquema para pegarlo yo en el SQL Editor". Lo pegas en <a class="vivo" data-supa="sql/new" target="_blank" rel="noopener">SQL Editor</a> y tocas <em>Run</em>.</li>
+      </ul>
+    </details>
+
+    <div class="lista" data-modulo="m4">
+      <div class="cab"><b>Listo cuando</b><span></span></div>
+      <label><input type="checkbox" id="c-4-1"><span>Tengo mi proyecto de Supabase y guardé la contraseña de la base</span></label>
+      <label><input type="checkbox" id="c-4-3"><span>Veo las tablas <code>contactos</code> e <code>inscripciones</code> en el Table Editor</span></label>
+      <label><input type="checkbox" id="c-4-4"><span>Claude terminó <code>npm run instalar</code> sin ✗ del lado de Supabase</span></label>
+    </div>
+  </section>
+
+  <!-- ═══ 05 ═══ -->
+  <section class="modulo" id="m5" data-titulo="El panel de control">
+    <div class="cabecera"><span class="num">05</span><h2>El panel de control</h2><p class="meta">Veinte minutos. La única pantalla que vas a abrir cada semana.</p></div>
+
+    <p class="para">Desde el panel decides cuándo es la clase, a qué Zoom entra la gente, cuánto cuesta tu programa y qué video ven al registrarse. Lo que guardas ahí se refleja en tu sitio y en tus correos al instante.</p>
+
+    <div class="dos-capturas">
+      <figure class="captura"><img src="assets/capturas/admin-panel.jpg" alt="El panel por dentro: la próxima clase arriba, el aviso de salud y los campos" width="1440" height="900" loading="lazy"><figcaption><b>El panel por dentro.</b> Arriba, tu próxima clase ya calculada. Debajo, el aviso de salud: si dice algo, es lo primero que hay que arreglar. Si no dice nada, todo está bien.</figcaption></figure>
+      <figure class="captura"><img src="assets/capturas/admin-login.jpg" alt="La entrada al panel, con un solo campo de contraseña" width="1440" height="900" loading="lazy"><figcaption>La entrada, con la contraseña que elegiste en el módulo 04.</figcaption></figure>
+    </div>
+
+    <ol class="pasos">
+      <li class="claude"><p><span class="quien c">Claude</span></p>
+        <div class="prompt"><b>Abrir mi panel</b><span class="texto">Arranca el sitio y dame la dirección del panel de administración.</span></div></li>
+      <li class="tu-paso"><p><span class="quien t">Tú</span>Entra con tu contraseña y llena lo que ya tengas:</p>
+        <div class="tabla"><table>
+          <thead><tr><th>Grupo</th><th>Qué decides</th><th>Consejo</th></tr></thead>
+          <tbody>
+            <tr><td>Programación</td><td>Si la clase se repite cada semana o es una sola fecha; día, hora y zona horaria</td><td>Si se repite, la fecha avanza sola cada semana. Una sola fecha cierra el registro cuando pasa. La zona horaria es la de tu audiencia: con ella salen los recordatorios.</td></tr>
+            <tr><td>La sala</td><td>Cuántos minutos antes abre la puerta, y el mando manual</td><td>15 minutos, y el mando en <em>auto</em>.</td></tr>
+            <tr><td>Enlaces</td><td>Tu Zoom, tu grupo de WhatsApp, tu WhatsApp de soporte y la repetición</td><td>El Zoom con la contraseña incluida en el enlace, para que nadie la teclee. Para tu WhatsApp de soporte solo pones <strong>tu número y eliges el mensaje</strong>: el panel arma el enlace. La repetición puedes llenarla después de cada clase.</td></tr>
+            <tr><td>Contenido</td><td>El título de tu clase y el video de bienvenida</td><td>Sube el video a <a class="vivo" data-supa="storage/buckets" target="_blank" rel="noopener">Supabase → Storage</a>: crea un bucket <em>público</em> llamado <code>videos</code>, sube el archivo, toca <em>Get URL</em> y pégala aquí. Comprímelo antes: 720p y menos de 50 MB. Un enlace de YouTube o Vimeo también sirve.</td></tr>
+            <tr><td>La oferta</td><td>Precio (solo el número) y moneda: MXN, USD, EUR, COP…</td><td>Se muestran juntos: <code>$9,997 USD</code>. El enlace de pago déjalo vacío por ahora.</td></tr>
+            <tr><td>Correos</td><td>Quién manda los correos y a dónde llegan las respuestas</td><td>Se llena en el módulo 07.</td></tr>
+            <tr><td>Seguimiento</td><td>Tu pixel de Meta</td><td>Se llena en el módulo 10.</td></tr>
+          </tbody>
+        </table></div></li>
+      <li class="tu-paso"><p><span class="quien t">Tú</span>Guarda y abre tu página de registro en otra pestaña: la fecha y la hora ya son las tuyas.</p></li>
+    </ol>
+
+    <div class="lista" data-modulo="m5">
+      <div class="cab"><b>Listo cuando</b><span></span></div>
+      <label><input type="checkbox" id="c-5-1"><span>Entré a mi panel con mi contraseña</span></label>
+      <label><input type="checkbox" id="c-5-2"><span>Puse día, hora y zona horaria, y mi página de registro los muestra</span></label>
+      <label><input type="checkbox" id="c-5-3"><span>Puse mi Zoom, mi grupo de WhatsApp y mi WhatsApp de soporte</span></label>
+      <label><input type="checkbox" id="c-5-6"><span>Subí mi video de bienvenida y pegué su enlace (o decidí no poner video)</span></label>
+    </div>
+  </section>
+
+  <!-- ═══ 06 ═══ -->
+  <section class="modulo" id="m6" data-titulo="Tu copy y tu marca">
+    <div class="cabecera"><span class="num">06</span><h2>Tu copy y tu marca</h2><p class="meta">Una o dos horas. Aquí es donde Claude más ayuda.</p></div>
+
+    <p class="para">Cambias todo el texto y la imagen de la plantilla por los tuyos. No editas páginas: le dictas a Claude quién eres, a quién le hablas y qué ofreces, y él lo escribe donde va.</p>
+
+    <figure class="captura"><div class="ventana"><img src="assets/capturas/landing-completa.jpg" alt="La página de registro completa, de arriba abajo" width="1440" height="6000" loading="lazy"></div><figcaption><b>La página de registro completa</b> (desplázate dentro de la imagen): titular con formulario, el problema, las tres partes de la clase, quién la da, para quién es y cierre.</figcaption></figure>
+
+    <ol class="pasos">
+      <li class="claude"><p><span class="quien c">Claude</span><strong>Quién eres.</strong></p>
+        <div class="prompt"><b>Mi marca</b><span class="texto">Pon mis datos en la marca del sitio: me llamo [nombre], soy [qué eres o qué creaste], mi clase se llama "[nombre de la clase]" y al final ofrezco [nombre del programa]. Mi dominio va a ser [mi-dominio.com]. Dime qué dejaste pendiente (logo, retrato, aviso legal).</span></div></li>
+      <li class="claude"><p><span class="quien c">Claude</span><strong>Tu página de registro.</strong> Entre más le cuentes, más suena a ti. Si tienes un audio tuyo hablando de la clase, pégale la transcripción.</p>
+        <div class="prompt"><b>Mi página de registro</b><span class="texto">Mi clase se llama "[nombre]". La doy para [audiencia] que tiene [problema]. En la clase van a ver: [los 3 puntos]. Al final ofrezco [programa]. Reescribe toda la página de registro y la de gracias con mi voz: [describe tu tono o pega un texto tuyo]. Cambia el sentido de las frases, no solo los nombres.</span></div></li>
+      <li class="tu-paso"><p><span class="quien t">Tú</span>Arrastra tu logo y tu retrato a la carpeta <code>public/assets</code> del proyecto, desde el explorador de archivos de VS Code.</p></li>
+      <li class="claude"><p><span class="quien c">Claude</span><strong>Tu imagen.</strong></p>
+        <div class="prompt"><b>Mis colores y mis imágenes</b><span class="texto">Mi color principal es [#hex o "azul marino"]. Ajusta la paleta del sitio a partir de él cuidando que los botones y el texto pequeño se lean bien. Dejé mi logo y mi retrato en public/assets como [logo.png] y [retrato.jpg]: conéctalos.</span></div></li>
+      <li class="claude"><p><span class="quien c">Claude</span><strong>Qué falta.</strong> La plantilla marca cada texto de ejemplo. Cuando no quede ninguno, el sitio es tuyo.</p>
+        <div class="prompt"><b>Revisar lo que sigue siendo ejemplo</b><span class="texto">Corre npm run revisar y dime qué textos de ejemplo siguen sin cambiar, agrupados por página. La oferta y los correos los dejamos para después.</span></div></li>
+    </ol>
+
+    <div class="lista" data-modulo="m6">
+      <div class="cab"><b>Listo cuando</b><span></span></div>
+      <label><input type="checkbox" id="c-6-1"><span>El sitio dice mi nombre, mi clase y mi programa</span></label>
+      <label><input type="checkbox" id="c-6-2"><span>La página de registro y la de gracias tienen mi copy</span></label>
+      <label><input type="checkbox" id="c-6-4"><span>Están mi logo y mi retrato (o decidí usar mi nombre en texto)</span></label>
+      <label><input type="checkbox" id="c-6-5"><span>Los colores son los míos (o me quedé con los de la plantilla)</span></label>
+    </div>
+  </section>
+
+  <!-- ═══ 07 ═══ -->
+  <section class="modulo" id="m7" data-titulo="Correos y recordatorios">
+    <div class="cabecera"><span class="num">07</span><h2>Correos y recordatorios</h2><p class="meta">Media hora, más lo que tarde tu dominio en verificarse. Es lo que hace que la gente llegue a la clase.</p></div>
+
+    <p class="para">Tu sitio manda cinco correos solo, cada uno en su momento. Tú decides qué dicen; nadie tiene que acordarse de mandarlos.</p>
+
+    <div class="tabla"><table>
+      <thead><tr><th>Correo</th><th>Cuándo sale</th><th>A quién</th></tr></thead>
+      <tbody>
+        <tr><td>1 · Confirmación</td><td>Al registrarse</td><td>A quien se registra: su fecha y hora, tu grupo de WhatsApp y su enlace para entrar.</td></tr>
+        <tr><td>2 · Un día antes</td><td>24 horas antes</td><td>A quien se registró con tiempo.</td></tr>
+        <tr><td>3 · Una hora antes</td><td>60 minutos antes</td><td>A quien todavía no entra.</td></tr>
+        <tr><td>4 · La sala está abierta</td><td>Cuando abre la puerta</td><td>A quien todavía no entra.</td></tr>
+        <tr><td>5 · Después de la clase</td><td>Una hora después de terminar</td><td>A quien entró: tu <strong>oferta</strong>. A quien no entró: la <strong>repetición</strong>, si pusiste su enlace en el panel. A quien ya pagó: nada.</td></tr>
+      </tbody>
+    </table></div>
+    <p>Nadie recibe dos veces el mismo correo, y si alguien se registra cuando ya pasó un momento (por ejemplo, media hora antes de la clase), ese correo se salta y le llega el que sigue.</p>
+
+    <ol class="pasos">
+      <li class="tu-paso"><p><span class="quien t">Tú</span><strong>La cuenta.</strong> Crea tu cuenta en <a href="https://resend.com/signup" target="_blank" rel="noopener">Resend ↗</a>. En <a href="https://resend.com/api-keys" target="_blank" rel="noopener">API Keys ↗</a>, crea una llave con permiso <em>Sending access</em>. Cópiala: empieza con <code>re_</code> y solo se muestra una vez.</p></li>
+      <li class="tu-paso"><p><span class="quien t">Tú</span><strong>Tu dominio.</strong> En <a href="https://resend.com/domains" target="_blank" rel="noopener">Domains ↗</a>, <em>Add domain</em>. Escribe tu dominio y Resend te muestra unos registros DNS. Ponlos en tu proveedor de dominio (donde lo compraste) y toca <em>Verify</em>. Puede tardar de minutos a unas horas.</p></li>
+      <li class="claude"><p><span class="quien c">Claude</span>La llave y el permiso para que los recordatorios corran solos.</p>
+        <div class="prompt"><b>Conectar Resend</b><span class="texto">Esta es mi llave de Resend: [re_…]. Escríbela en .env.local como RESEND_API_KEY editando el archivo (no la pases como argumento ni la repitas en pantalla) y corre npm run instalar para revisarla. Dime si mi dominio ya aparece verificado.</span></div></li>
+      <li class="tu-paso"><p><span class="quien t">Tú</span>En tu panel, grupo <em>Correos</em>: en <strong>Quién manda los correos</strong> escribe tu nombre y una dirección de tu dominio, así: <code>Tu Nombre &lt;hola@tu-dominio.com&gt;</code>. En <strong>A dónde llegan las respuestas</strong>, el correo que sí lees. Guarda.</p></li>
+      <li class="claude"><p><span class="quien c">Claude</span><strong>Tus correos con tu voz.</strong></p>
+        <div class="prompt"><b>Mis correos</b><span class="texto">Lee src/contenido/correos.ts y el copy de mi sitio. Reescribe los seis textos (confirmación, un día antes, una hora antes, sala abierta, oferta después de la clase y repetición) con mi voz, mi clase y mi oferta. Conserva los botones que llevan a la puerta de la sala y las variables como el nombre, la fecha y los enlaces. Enséñame cómo quedó cada uno antes de guardarlo.</span></div></li>
+      <li class="tu-paso"><p><span class="quien t">Tú</span>En tu panel, sección <em>Probar los correos</em>: escribe tu correo y toca el botón. Te llegan los seis con datos de ejemplo, para que veas cómo se leen en tu teléfono.</p></li>
+      <li class="claude"><p><span class="quien c">Claude</span>La prueba de verdad: un registro con tu correo, comprobado en tu base.</p>
+        <div class="prompt"><b>Probar mi embudo</b><span class="texto">Corre npm run probar:embudo -- --email [mi@correo.com] contra mi sitio local y dime si mi registro quedó guardado en Supabase con su inscripción y si salió el correo de confirmación. Déjalo: quiero ver que me llegue.</span></div></li>
+    </ol>
+
+    <div class="nota"><span class="t">Los recordatorios empiezan a correr al publicar</span><p>La confirmación sale desde ya. Los demás correos los dispara tu Supabase cada cinco minutos contra tu sitio publicado: se encienden en el módulo 11.</p></div>
+
+    <div class="ojo-con"><span class="t">Antes de lanzar con anuncios</span><p>1. El plan gratis de Resend manda <strong>100 correos al día</strong>. Con 60 registrados ya son más de 200 correos el día de la clase: pasa al plan Pro (20 USD al mes) antes de pautar. 2. Sin dominio verificado, los correos solo te llegan a ti. 3. Tus correos llevan el <strong>enlace de entrada</strong> de tu sitio, nunca el Zoom directo: quien entra por el Zoom no pasa lista y le llega la repetición en vez de tu oferta.</p></div>
+
+    <div class="lista" data-modulo="m7">
+      <div class="cab"><b>Listo cuando</b><span></span></div>
+      <label><input type="checkbox" id="c-7-1"><span>Mi dominio aparece como <em>Verified</em> en Resend</span></label>
+      <label><input type="checkbox" id="c-7-2"><span>Puse quién manda los correos en mi panel</span></label>
+      <label><input type="checkbox" id="c-7-3"><span>Mis correos tienen mi voz y me llegaron los seis de prueba</span></label>
+      <label><input type="checkbox" id="c-7-4"><span>La prueba del embudo terminó bien y me llegó la confirmación</span></label>
+    </div>
+  </section>
+
+  <!-- ═══ 08 ═══ -->
+  <section class="modulo" id="m8" data-titulo="La puerta de la sala">
+    <div class="cabecera"><span class="num">08</span><h2>La puerta de la sala</h2><p class="meta">Diez minutos.</p></div>
+
+    <p class="para">Es el enlace que mandas para entrar a la clase. Antes de la hora muestra un contador. Quince minutos antes pide nombre, correo y WhatsApp, y al confirmar abre tu Zoom. Así sabes exactamente quién asistió, sin pasar lista.</p>
+
+    <figure class="captura"><img src="assets/capturas/ingreso.jpg" alt="La puerta de la sala: el contador hacia la clase y el formulario de confirmación" width="1440" height="900" loading="lazy"><figcaption><b>La puerta, antes de la hora.</b> Se abre sola, deja entrar a quien llega tarde y se cierra al terminar la clase.</figcaption></figure>
+
+    <ol class="pasos">
+      <li class="tu-paso"><p><span class="quien t">Tú</span>En tu panel, grupo <em>La sala</em>, pon el mando en <em>abierta</em> y guarda. Es solo para probarla ahora, fuera de horario.</p></li>
+      <li class="claude"><p><span class="quien c">Claude</span></p>
+        <div class="prompt"><b>Probar la puerta</b><span class="texto">Puse la puerta en "abierta" en mi panel. Corre npm run probar:embudo -- --puerta --email [mi@correo.com] y confirma que la puerta abrió y que en Supabase quedé marcado como que asistí.</span></div></li>
+      <li class="tu-paso"><p><span class="quien t">Tú</span><strong>Regresa el mando a <em>auto</em> y guarda.</strong> Si lo dejas en <em>abierta</em>, la puerta nunca se cierra.</p></li>
+    </ol>
+
+    <div class="lista" data-modulo="m8">
+      <div class="cab"><b>Listo cuando</b><span></span></div>
+      <label><input type="checkbox" id="c-8-1"><span>La prueba me marcó como asistente</span></label>
+      <label><input type="checkbox" id="c-8-2"><span>Regresé el mando a <em>auto</em> y la puerta muestra el contador</span></label>
+    </div>
+  </section>
+
+  <!-- ═══ 09 ═══ -->
+  <section class="modulo" id="m9" data-titulo="La oferta">
+    <div class="cabecera"><span class="num">09</span><h2>La oferta</h2><p class="meta">Una o dos horas.</p></div>
+
+    <p class="para">Es la página a la que mandas a la gente al final de la clase. Recorre tu programa módulo por módulo y termina en la inversión. La de la plantilla es de ejemplo: cámbiala entera por la tuya.</p>
+
+    <figure class="captura"><div class="ventana"><img src="assets/capturas/oferta-completa.jpg" alt="La página de oferta completa" width="1440" height="6000" loading="lazy"></div><figcaption><b>La oferta completa</b> (desplázate dentro de la imagen): promesa, el problema, el programa módulo por módulo, para quién es, el acompañamiento, la garantía, la inversión y el cierre.</figcaption></figure>
+
+    <ol class="pasos">
+      <li class="claude"><p><span class="quien c">Claude</span><strong>Tus módulos.</strong> De cada uno se muestra: cuándo ocurre, su nombre, una frase que lo resume, qué se logra, y la lista de lo que la persona se lleva.</p>
+        <div class="prompt"><b>Mis módulos</b><span class="texto">Mi programa se llama [nombre], dura [duración] y tiene estos módulos, en orden: [el nombre de cada módulo y qué se logra en él]. Reescribe los módulos de la oferta con eso. Como ya estoy personalizando la oferta, quita la leyenda de "oferta ficticia".</span></div></li>
+      <li class="tu-paso"><p><span class="quien t">Tú</span>Consigue o genera la imagen de cada módulo y déjalas en <code>public/assets</code>. Si aún no las tienes, la página muestra un marcador y se ve bien igual.</p></li>
+      <li class="claude"><p><span class="quien c">Claude</span></p>
+        <div class="prompt"><b>Las imágenes de mis módulos</b><span class="texto">Dejé en public/assets la imagen de cada módulo, en orden: [modulo-1.png, modulo-2.png…]. Conviértelas a WebP de 640 px de ancho conservando el fondo transparente y conéctalas a sus módulos. Al que no tenga imagen déjale el marcador.</span></div></li>
+      <li class="claude"><p><span class="quien c">Claude</span><strong>El resto de la página.</strong></p>
+        <div class="prompt"><b>El resto de mi oferta</b><span class="texto">Con lo que ya sabes de mi programa, reescribe el resto de la oferta: la promesa, el problema, para quién es y para quién no, el acompañamiento y el cierre. Mi garantía real es: [días y condiciones]. Mis bonos: [lista, o "no tengo"]. Si quiero mostrar precios tachados, el valor por separado es [número] y el precio regular [número]; si no, no los muestres.</span></div></li>
+      <li class="tu-paso"><p><span class="quien t">Tú</span>En tu panel, grupo <em>La oferta</em>: tu <strong>precio</strong> (solo el número), tu <strong>moneda</strong> y, cuando lo tengas, tu <strong>enlace de pago</strong>. Guarda y abre tu página de oferta.</p></li>
+    </ol>
+
+    <div class="nota"><span class="t">El cobro</span><p>El botón de la oferta lleva al enlace de pago que pongas en tu panel (Mercado Pago, Stripe, Hotmart…). Mientras esté vacío, el botón avisa que falta y nadie puede pagar: puedes publicar y llenar tu sala sin riesgo. Si cobras con Mercado Pago, Claude puede conectar su aviso de pago para que cada venta quede marcada sola en tu base.</p></div>
+
+    <div class="lista" data-modulo="m9">
+      <div class="cab"><b>Listo cuando</b><span></span></div>
+      <label><input type="checkbox" id="c-9-1"><span>Mis módulos están en la oferta, con lo que la persona se lleva en cada uno</span></label>
+      <label><input type="checkbox" id="c-9-6"><span>Ya no aparece la leyenda de "oferta ficticia"</span></label>
+      <label><input type="checkbox" id="c-9-3"><span>La garantía que se lee es la mía</span></label>
+      <label><input type="checkbox" id="c-9-4"><span>Mi precio y mi moneda salen bien en la página</span></label>
+    </div>
+  </section>
+
+  <!-- ═══ 10 ═══ -->
+  <section class="modulo" id="m10" data-titulo="Meta: que tus anuncios aprendan">
+    <div class="cabecera"><span class="num">10</span><h2>Meta: que tus anuncios aprendan</h2><p class="meta">Veinte minutos. No es opcional si vas a pautar.</p></div>
+
+    <p class="para">Tu sitio le avisa a Meta tres cosas, una sola vez por persona: quién se registró, quién entró a la sala y quién pagó. Con eso tus campañas buscan gente que sí se registra y sí asiste, y sabes cuánto te cuesta cada asistente, no solo cada registro.</p>
+
+    <ol class="pasos">
+      <li class="tu-paso"><p><span class="quien t">Tú</span>En <a href="https://business.facebook.com/events_manager2" target="_blank" rel="noopener">Meta → Administrador de eventos ↗</a>, entra a tu pixel → <em>Configuración</em> → <strong>Generar token de acceso</strong>. Copia el id del pixel y el token.</p></li>
+      <li class="tu-paso"><p><span class="quien t">Tú</span>En tu panel, grupo <em>Seguimiento</em>: pega el id del pixel y el token. Guarda.</p></li>
+      <li class="claude"><p><span class="quien c">Claude</span>Con tu sitio ya publicado (módulo 11), manda un registro de prueba para que Meta lo reciba.</p>
+        <div class="prompt"><b>Un registro de prueba para Meta</b><span class="texto">Corre npm run probar:embudo -- https://[mi-dominio.com] --email [mi@correo.com] --limpiar para que Meta reciba un registro desde mi sitio publicado, y dime si entró.</span></div></li>
+      <li class="tu-paso"><p><span class="quien t">Tú</span>En el Administrador de eventos, pestaña <em>Probar eventos</em>, confirma que llegó un <em>Lead</em> "desde navegador y servidor".</p></li>
+      <li class="tu-paso"><p><span class="quien t">Tú</span>En tus anuncios, usa esta dirección de destino. Así cada registrado en tu base dice de qué campaña y de qué anuncio vino:</p>
+<pre><code>https://TU-DOMINIO/?utm_source=fb&amp;utm_medium=paid&amp;utm_campaign={{campaign.name}}&amp;utm_content={{ad.name}}</code></pre></li>
+    </ol>
+
+    <div class="ojo-con"><span class="t">Nombra tus campañas sin fecha</span><p>El nombre de la campaña se queda grabado en cada registrado. Si tu clase es semanal, una campaña llamada "clase 24 de septiembre" va a seguir marcando esa fecha en octubre.</p></div>
+
+    <div class="lista" data-modulo="m10">
+      <div class="cab"><b>Listo cuando</b><span></span></div>
+      <label><input type="checkbox" id="c-10-1"><span>Mi pixel y mi token están en el panel</span></label>
+      <label><input type="checkbox" id="c-10-2"><span>Un registro de prueba apareció en "Probar eventos", navegador y servidor</span></label>
+      <label><input type="checkbox" id="c-10-3"><span>Mis anuncios llevan la dirección con el nombre de campaña y de anuncio</span></label>
+    </div>
+  </section>
+
+  <!-- ═══ 11 ═══ -->
+  <section class="modulo" id="m11" data-titulo="Publicar tu sitio">
+    <div class="cabecera"><span class="num">11</span><h2>Publicar tu sitio</h2><p class="meta">Veinte minutos la primera vez. Después, cada cambio se publica solo.</p></div>
+
+    <p class="para">Pones tu sitio en internet, con tu dominio, y enciendes los recordatorios. Casi todo lo hace Claude con las cuentas que conectaste en el módulo 02. Lo tuyo son dos datos en tu proveedor de dominio.</p>
+
+    <ol class="pasos">
+      <li class="claude"><p><span class="quien c">Claude</span><strong>Publicar.</strong></p>
+        <div class="prompt"><b>Publicar por primera vez</b><span class="texto">Corre npm run verificar. Si pasa, liga esta carpeta a un proyecto nuevo de Vercel con mi cuenta (vercel link, con el nombre de mi repositorio), sube mis variables con npm run subir-env y publica a producción con vercel --prod. Dame la dirección y confirma que mi panel abre.</span></div></li>
+      <li class="claude"><p><span class="quien c">Claude</span><strong>Encender los recordatorios.</strong> Tu Supabase va a llamar a tu sitio cada cinco minutos para mandar los correos que toquen.</p>
+        <div class="prompt"><b>Encender los recordatorios</b><span class="texto">Corre npm run recordatorios -- [la dirección que me diste de Vercel] y confirma que quedó programado en mi Supabase.</span></div></li>
+      <li class="claude"><p><span class="quien c">Claude</span><strong>Que cada cambio se publique solo.</strong></p>
+        <div class="prompt"><b>Ligar mi repositorio</b><span class="texto">Conecta este proyecto de Vercel con mi repositorio de GitHub (vercel git connect) para que cada cambio que subas se publique solo. Si me pide autorizar a Vercel en GitHub, dime cuándo.</span></div></li>
+      <li class="claude"><p><span class="quien c">Claude</span><strong>Tu dominio.</strong></p>
+        <div class="prompt"><b>Agregar mi dominio</b><span class="texto">Agrega mi dominio [mi-dominio.com] al proyecto de Vercel y dime exactamente qué registros DNS tengo que poner en mi proveedor. Cuando te diga que ya están, actualiza el dominio en la marca del sitio, publica de nuevo y vuelve a correr npm run recordatorios con mi dominio, para que los correos lleven mis enlaces.</span></div></li>
+      <li class="tu-paso"><p><span class="quien t">Tú</span>Pon esos registros en tu proveedor de dominio (junto a los de Resend, sin borrarlos). Vercel los valida en minutos, a veces horas. Apunta tu dominio en <a href="#ficha">tu ficha</a>.</p></li>
+      <li class="claude"><p><span class="quien c">Claude</span><strong>La revisión final.</strong></p>
+        <div class="prompt"><b>La salud de mi sitio</b><span class="texto">Espera diez minutos a que corran los recordatorios. Luego abre https://[mi-dominio.com]/api/salud y dime si todas las revisiones están bien. Si alguna falla, explícame qué es y qué hago.</span></div></li>
+    </ol>
+
+    <div class="lista" data-modulo="m11">
+      <div class="cab"><b>Listo cuando</b><span></span></div>
+      <label><input type="checkbox" id="c-11-1"><span>Mi sitio abre en mi dominio</span></label>
+      <label><input type="checkbox" id="c-11-3"><span>Los recordatorios quedaron programados con mi dominio</span></label>
+      <label><input type="checkbox" id="c-11-4"><span>Le pedí a Claude un cambio y se publicó solo</span></label>
+      <label><input type="checkbox" id="c-11-6"><span><a class="vivo" data-sitio="/api/salud" target="_blank" rel="noopener">La salud de mi sitio</a> dice que todo está bien, y el aviso de mi panel está vacío</span></label>
+    </div>
+  </section>
+
+  <!-- ═══ 12 ═══ -->
+  <section class="modulo" id="m12" data-titulo="Cada semana">
+    <div class="cabecera"><span class="num">12</span><h2>Cada semana</h2><p class="meta">Quince minutos por semana. Esta rutina es tuya.</p></div>
+
+    <p class="para">Una vez publicado, tu embudo se opera desde tu panel. Si tu clase se repite, la fecha avanza sola al terminar cada una: la página, el calendario y los correos pasan a la siguiente semana sin que hagas nada.</p>
+
+    <figure class="captura"><img src="assets/capturas/gracias.jpg" alt="La página de gracias: tu lugar está apartado, botones para agendar en el calendario y el contador hacia la clase" width="1440" height="900" loading="lazy"><figcaption><b>Lo que ve cada registrado</b> al terminar: agendar la clase y entrar a tu grupo. Todo sale de la fecha que tu panel calculó esta semana.</figcaption></figure>
+
+    <ol class="pasos">
+      <li class="tu-paso"><p><span class="quien t">Tú</span><strong>El día anterior.</strong> Abre tu panel: confirma fecha y hora, que el aviso de salud esté vacío, y cambia el Zoom o el grupo de WhatsApp si cambiaron. En <em>Números por clase</em> ves cuántos registrados tienes para esta fecha. Toca <em>Descargar respaldo</em> y guarda el archivo.</p></li>
+      <li class="tu-paso"><p><span class="quien t">Tú</span><strong>El día de la clase.</strong> Manda a tu grupo el <strong>enlace de la puerta</strong> (tu dominio + <code>/ingreso</code>), no el de Zoom: así queda registrado quién asistió. Si quieres abrir antes de los 15 minutos, pon el mando en <em>abierta</em>. Al presentar tu oferta, manda el enlace de la oferta.</p></li>
+      <li class="tu-paso"><p><span class="quien t">Tú</span><strong>Después de la clase.</strong> Regresa el mando a <em>auto</em>. Si grabaste, pon el enlace de la repetición en el panel antes de que pase una hora: así les llega a quienes no entraron. En <em>Números por clase</em> mira registrados, asistentes, quién llegó al pago y quién compró: esa es tu conversión en cada etapa.</p></li>
+      <li class="claude"><p><span class="quien c">Claude</span><strong>Entre semana</strong>, cualquier cambio de texto o de diseño.</p>
+        <div class="prompt"><b>Un cambio entre semana</b><span class="texto">Cambia en mi página de registro la frase "[frase actual]" por "[frase nueva]", verifica que todo siga bien y súbelo.</span></div></li>
+    </ol>
+
+    <div class="lista" data-modulo="m12">
+      <div class="cab"><b>Mi primera semana</b><span></span></div>
+      <label><input type="checkbox" id="c-12-1"><span>Revisé mi panel el día anterior y descargué el respaldo</span></label>
+      <label><input type="checkbox" id="c-12-3"><span>Mandé al grupo el enlace de la puerta, no el Zoom</span></label>
+      <label><input type="checkbox" id="c-12-4"><span>Regresé el mando a <em>auto</em> y puse la repetición</span></label>
+      <label><input type="checkbox" id="c-12-5"><span>Leí mis números por clase</span></label>
+    </div>
+  </section>
+
+  <!-- ═══ 13 ═══ -->
+  <section class="modulo" id="m13" data-titulo="Si algo falla">
+    <div class="cabecera"><span class="num">13</span><h2>Si algo falla</h2><p class="meta">Empieza siempre por aquí.</p></div>
+
+    <p class="para">Tu sitio se revisa a sí mismo y te dice qué le duele. Pídele a Claude que lo lea y te diga qué hacer.</p>
+
+    <ol class="pasos">
+      <li class="claude"><p><span class="quien c">Claude</span></p>
+        <div class="prompt"><b>El primero para cualquier problema</b><span class="texto">Algo falla: [describe lo que ves]. Abre la salud de mi sitio en https://[mi-dominio.com]/api/salud, dime qué revisión falla y qué tengo que hacer. Si es algo en Supabase, Resend o Vercel que no puedes hacer tú, dame los pasos exactos.</span></div></li>
+    </ol>
+
+    <div class="tabla"><table>
+      <thead><tr><th>Lo que ves</th><th>Casi siempre es</th><th>Qué hacer</th></tr></thead>
+      <tbody>
+        <tr><td>El formulario dice "No pudimos guardar tu registro"</td><td>La llave secreta de Supabase se borró o cambió, o el proyecto está en pausa</td><td>Entra a <a class="vivo" data-supa="" target="_blank" rel="noopener">tu proyecto</a>: si dice <em>Paused</em>, toca <em>Restore</em>. Si no, crea una llave nueva (módulo 04) y dásela a Claude: "actualiza mi llave de Supabase en .env.local y en Vercel, y publica"</td></tr>
+        <tr><td>No llegan los recordatorios</td><td>Los recordatorios no están programados, o apuntan a otra dirección</td><td>Pídele a Claude: "vuelve a correr npm run recordatorios con mi dominio"</td></tr>
+        <tr><td>No llega ningún correo, ni la confirmación</td><td>El dominio no está verificado, el remitente no es de tu dominio, o se acabó la cuota del día de Resend</td><td>Revisa <a href="https://resend.com/emails" target="_blank" rel="noopener">Resend → Emails ↗</a>: ahí sale cada correo y por qué falló</td></tr>
+        <tr><td>Los recordatorios llegan a otra hora</td><td>La zona horaria del panel</td><td>Panel → Programación → Zona horaria</td></tr>
+        <tr><td>Cambié la hora y los inscritos tienen la anterior</td><td>Nada: el panel los movió a la nueva hora</td><td>El aviso al guardar dice cuántos se movieron. Solo se mueven los de la próxima clase</td></tr>
+        <tr><td>La puerta no abre, o no se cierra nunca</td><td>El mando quedó en <em>cerrada</em> o en <em>abierta</em></td><td>Panel → La sala → <em>auto</em></td></tr>
+        <tr><td>El registro dice "cerrado"</td><td>Una fecha única que ya pasó, o el registro apagado</td><td>Pon la siguiente fecha o cambia a clase semanal</td></tr>
+        <tr><td>Meta cuenta más registros que tu panel</td><td>Otro pixel o evento duplicado en tu página</td><td>Búscalo en "Probar eventos". Tu sitio solo avisa una vez por persona</td></tr>
+        <tr><td>"Demasiados intentos" al entrar al panel</td><td>Cinco contraseñas mal en 15 minutos</td><td>Espera 15 minutos. Si la olvidaste, pídele a Claude: "cambia la contraseña de mi panel y publica"</td></tr>
+        <tr><td>Pedí un cambio y no se publicó</td><td>El repositorio no está ligado, o algo falló al publicar</td><td>Pídele a Claude: "revisa por qué no se publicó mi último cambio"</td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="lista" data-modulo="m13">
+      <div class="cab"><b>Listo cuando</b><span></span></div>
+      <label><input type="checkbox" id="c-13-1"><span>Sé pedirle a Claude que revise la salud de mi sitio</span></label>
+      <label><input type="checkbox" id="c-13-2"><span>Sé dónde ver mis correos enviados en Resend</span></label>
+    </div>
+  </section>
+
+  <!-- ═══ Ficha ═══ -->
+  <section class="modulo" id="ficha" data-titulo="Mi ficha del proyecto" data-sin-nav="1">
+    <div class="cabecera"><span class="num">·</span><h2>Mi ficha del proyecto</h2><p class="meta">Se guarda solo en este navegador. Aquí no pongas contraseñas ni llaves.</p></div>
+    <div class="ficha">
+      <div class="campos">
+        <label>Nombre de mi clase<input id="f-webinar" placeholder="Clase en vivo"></label>
+        <label>Mi dominio<input id="f-dominio" placeholder="https://mi-dominio.com" autocomplete="off" spellcheck="false"></label>
+        <label>Mi repositorio en GitHub<input id="f-repo" placeholder="usuario/webinar-mi-programa" autocomplete="off" spellcheck="false"></label>
+        <label>Id de mi proyecto de Supabase<input id="f-supabase" placeholder="20 letras" autocomplete="off" spellcheck="false"></label>
+        <label>Día y hora de la clase<input id="f-horario" placeholder="Jueves 8:00 pm CDMX"></label>
+        <label>Precio del programa<input id="f-precio" placeholder="9,997 USD"></label>
+        <label>Id de mi pixel de Meta<input id="f-pixel" placeholder="15 dígitos"></label>
+      </div>
+      <p class="pie">Sirve para tener a la mano lo que vas a pegar en los textos para Claude. Con tu dominio, tu repositorio y el id de tu proyecto de Supabase se arman los enlaces de este manual que llevan a tus propias pantallas.</p>
+    </div>
+  </section>
+
+  </main>
+
+  <footer class="pie-doc">Manual del embudo de webinar · Plantilla con Supabase y Resend · Las casillas y la ficha se guardan solo en este navegador.</footer>
+</div>
+
+<script>
+(function(){
+  var CLAVE='cuaderno-embudo-supabase-v1';
+  var estado={};
+  try{ estado=JSON.parse(localStorage.getItem(CLAVE)||'{}')||{}; }catch(e){ estado={}; }
+  function guardar(){ try{ localStorage.setItem(CLAVE,JSON.stringify(estado)); }catch(e){} }
+
+  // Nav
+  var nav=document.getElementById('nav-lista');
+  var modulos=Array.prototype.slice.call(document.querySelectorAll('section.modulo')).filter(function(s){return !s.dataset.sinNav;});
+  modulos.forEach(function(s){
+    var li=document.createElement('li');
+    var a=document.createElement('a'); a.href='#'+s.id;
+    var num=s.querySelector('.num').textContent;
+    a.innerHTML='<b>'+num+'</b><span>'+s.dataset.titulo+'</span><span class="cnt" data-cnt="'+s.id+'"></span>';
+    li.appendChild(a); nav.appendChild(li);
+  });
+
+  // Checklists
+  var casillas=Array.prototype.slice.call(document.querySelectorAll('.lista input[type=checkbox]'));
+  casillas.forEach(function(c){
+    c.checked=!!estado[c.id];
+    c.addEventListener('change',function(){ estado[c.id]=c.checked; guardar(); pintar(); });
+  });
+  function pintar(){
+    var total=casillas.length, hecho=casillas.filter(function(c){return c.checked;}).length;
+    document.getElementById('p-hecho').textContent=hecho;
+    document.getElementById('p-total').textContent=total;
+    document.getElementById('p-barra').style.width=(total?Math.round(hecho/total*100):0)+'%';
+    var sub=document.getElementById('p-sub');
+    if(hecho===0) sub.textContent='Empieza por el módulo 0.';
+    else if(hecho===total) sub.textContent='Embudo completo. Ahora es semanal: módulo 12.';
+    else{
+      var sig=modulos.find(function(s){ var cs=s.querySelectorAll('.lista input'); return Array.prototype.some.call(cs,function(c){return !c.checked;}); });
+      sub.textContent=sig?('Siguiente: '+sig.dataset.titulo):'';
+    }
+    document.querySelectorAll('.lista').forEach(function(l){
+      var cs=l.querySelectorAll('input'); var h=l.querySelectorAll('input:checked').length;
+      var sp=l.querySelector('.cab span'); if(sp) sp.textContent=h+' / '+cs.length;
+      var cnt=document.querySelector('[data-cnt="'+l.dataset.modulo+'"]');
+      if(cnt){ cnt.textContent=h+'/'+cs.length; cnt.classList.toggle('listo',h===cs.length&&cs.length>0); }
+    });
+  }
+  pintar();
+
+  // Ficha
+  document.querySelectorAll('.ficha input').forEach(function(i){
+    if(estado[i.id]) i.value=estado[i.id];
+    i.addEventListener('input',function(){ estado[i.id]=i.value; guardar(); pintarEnlaces(); });
+  });
+
+  // Enlaces que se arman con la ficha: tu Supabase, tu sitio, tu repositorio.
+  function pintarEnlaces(){
+    var ref=String(estado['f-supabase']||'').trim().replace(/^https?:\/\//,'').replace(/\.supabase\.co.*$/,'').replace(/^.*\/project\//,'').replace(/\/.*$/,'');
+    var sitio=String(estado['f-dominio']||'').trim().replace(/\/+$/,'');
+    if(sitio&&!/^https?:\/\//.test(sitio)) sitio='https://'+sitio;
+    var repo=String(estado['f-repo']||'').trim().replace(/^https?:\/\/github\.com\//,'').replace(/\/+$/,'');
+    document.querySelectorAll('a.vivo').forEach(function(a){
+      var url='', falta='';
+      if(a.hasAttribute('data-supa')){
+        var ruta=a.getAttribute('data-supa');
+        if(/^[a-z0-9]{15,30}$/.test(ref)) url='https://supabase.com/dashboard/project/'+ref+(ruta?'/'+ruta:'');
+        else { url='https://supabase.com/dashboard/projects'; falta='Escribe el id de tu proyecto de Supabase en tu ficha y este enlace abrirá esta pantalla en tu proyecto. Por ahora abre tu lista de proyectos.'; }
+      } else if(a.hasAttribute('data-sitio')){
+        if(/^https?:\/\/[^\s/]+\.[^\s/]+/.test(sitio)) url=sitio+a.getAttribute('data-sitio');
+        else falta='Escribe tu dominio en tu ficha (o tu URL de Vercel) y este enlace abrirá tu sitio.';
+      } else if(a.hasAttribute('data-repo')){
+        if(/^[\w.-]+\/[\w.-]+$/.test(repo)) url='https://github.com/'+repo+a.getAttribute('data-repo');
+        else falta='Escribe tu repositorio en tu ficha (usuario/nombre) y este enlace lo abrirá.';
+      }
+      if(url) a.setAttribute('href',url); else a.setAttribute('href','#ficha');
+      if(!url) a.removeAttribute('target'); else a.setAttribute('target','_blank');
+      a.classList.toggle('sin-dato', !!falta);
+      if(falta) a.setAttribute('title',falta); else a.removeAttribute('title');
+    });
+  }
+  pintarEnlaces();
+
+  // Prompts copiables
+  document.querySelectorAll('.prompt').forEach(function(p){
+    var texto=p.querySelector('.texto'); if(!texto) return;
+    var b=document.createElement('button'); b.type='button'; b.className='copiar'; b.textContent='Copiar';
+    b.addEventListener('click',function(){
+      var t=texto.textContent.replace(/\n[ \t]+/g,'\n').trim();
+      function listo(){ b.textContent='Copiado'; b.classList.add('ok'); setTimeout(function(){ b.textContent='Copiar'; b.classList.remove('ok'); },1800); }
+      if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(listo,function(){ respaldo(t); listo(); }); }
+      else { respaldo(t); listo(); }
+    });
+    function respaldo(t){ var ta=document.createElement('textarea'); ta.value=t; ta.setAttribute('readonly',''); ta.style.position='fixed'; ta.style.left='-9999px'; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); }catch(e){} document.body.removeChild(ta); }
+    p.appendChild(b);
+  });
+
+  // Módulo activo en la nav
+  if('IntersectionObserver' in window){
+    var enlaces={}; nav.querySelectorAll('a').forEach(function(a){ enlaces[a.getAttribute('href').slice(1)]=a; });
+    var obs=new IntersectionObserver(function(entradas){
+      entradas.forEach(function(e){ if(e.isIntersecting){ nav.querySelectorAll('a').forEach(function(a){a.classList.remove('activa');}); var a=enlaces[e.target.id]; if(a) a.classList.add('activa'); } });
+    },{rootMargin:'-20% 0px -70% 0px'});
+    modulos.forEach(function(s){ obs.observe(s); });
+  }
+})();
+</script>
+</body>
+</html>

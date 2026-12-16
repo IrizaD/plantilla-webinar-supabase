@@ -1,0 +1,224 @@
+@import "tailwindcss";
+
+/* ---------------------------------------------------------------------------
+   Identidad visual de la plantilla: neutra a propósito.
+   Página clara, tinta casi negra para leer, un solo color de acento (verde
+   profundo) para botones y énfasis. Está pensada para que la cambies.
+
+   Estos nombres hacen toda la paleta. Cámbialos aquí y el sitio entero cambia:
+   no hay colores sueltos en las páginas, solo estos nombres. Para usar tu marca
+   casi siempre basta con tocar `acento` y `acento-claro`; si quieres una página
+   oscura, invierte fondo/superficie/tarjeta con crema/texto/texto-tenue.
+
+     fondo          el color de la página
+     superficie     secciones alternas (un tono más que el fondo)
+     fondo-claro    bandas destacadas (detalles de la clase, inversión)
+     tarjeta        el fondo de los paneles y formularios
+     acento         botones, enlaces y palabras destacadas
+     acento-claro   etiquetas pequeñas y nombres de campos. En página clara
+                    va un poco MÁS oscuro que el acento para que la letra
+                    chica se lea; en página oscura, más claro.
+     sobre-acento   el texto de los botones (blanco si el acento es oscuro)
+     crema          titulares (el color de mayor contraste con el fondo)
+     texto          párrafos
+     texto-tenue    texto secundario
+     linea          bordes y separadores
+     oro            avisos (la franja de "oferta de demostración")
+     error          mensajes de error de los formularios
+
+   Las bandas oscuras (detalles de la clase, inversión y cierre) usan su propia
+   versión de la paleta: está más abajo, en la utilidad `banda-tinta`.
+
+   Si cambias un color, revisa el contraste (mínimo 4.5:1 para texto normal):
+   https://webaim.org/resources/contrastchecker/
+   --------------------------------------------------------------------------- */
+@theme {
+  --color-fondo: #f7f7f4;
+  --color-superficie: #eeeee8;
+  --color-fondo-claro: #e5ede8;
+  --color-tarjeta: #ffffff;
+  --color-acento: #1d6a4e;
+  --color-acento-claro: #2a5a47;
+  --color-sobre-acento: #ffffff;
+  --color-crema: #15181a;
+  --color-texto: #34383b;
+  --color-texto-tenue: #4f5458;
+  --color-linea: rgba(21, 24, 26, 0.12);
+  --color-oro: #d08a12;
+  --color-error: #b42318;
+
+  --font-display: var(--fuente-display), system-ui, sans-serif;
+  --font-sans: var(--fuente-sans), system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-fondo);
+  color: var(--color-texto);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-acento) 22%, transparent);
+  color: var(--color-crema);
+}
+
+/* Los inputs en móvil deben ser de 16px o Safari hace zoom al enfocarlos. */
+input,
+select,
+textarea {
+  font-size: 16px;
+}
+
+@utility contenedor {
+  width: 100%;
+  max-width: 77.5rem; /* 1240px */
+  margin-inline: auto;
+}
+
+@utility titulo {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+/* ── Fondos de sección. Por defecto son colores lisos de la paleta, con un
+   toque del acento en el hero y el cierre. Si quieres una foto detrás de una
+   sección, pon su ruta en src/lib/fondos.ts: llega aquí como variable --f-* y
+   se pinta debajo de un velo del color de fondo, para que el texto se siga
+   leyendo. Sin foto, el velo no se nota. ──────────────────────────────────── */
+@utility fondo-hero {
+  background:
+    radial-gradient(80% 70% at 100% 0%, color-mix(in srgb, var(--color-acento) 18%, transparent) 0%, transparent 70%),
+    linear-gradient(color-mix(in srgb, var(--color-fondo) 86%, transparent), color-mix(in srgb, var(--color-fondo) 92%, transparent)),
+    var(--f-hero) center / cover no-repeat,
+    var(--color-fondo);
+}
+
+/* ── Banda de tinta: el momento de contraste de cada página. Redefine la
+   paleta solo dentro de la sección, así todo lo que hay adentro (titulares,
+   tarjetas, formularios, botones) se invierte sin tocar las páginas.
+   Si tu marca es oscura de por sí, aquí van los tonos de tu banda clara. ── */
+@utility banda-tinta {
+  --color-fondo: #16211c;
+  --color-superficie: #1b2822;
+  --color-fondo-claro: #16211c;
+  --color-tarjeta: #1f2c26;
+  --color-acento: #7fd1ac;
+  --color-acento-claro: #a8e0c6;
+  --color-sobre-acento: #10201a;
+  --color-crema: #ffffff;
+  --color-texto: #d9dfdc;
+  --color-texto-tenue: #a9b3ae;
+  --color-linea: rgba(255, 255, 255, 0.14);
+  color: var(--color-texto);
+}
+
+/* Bandas destacadas: detalles de la clase y la inversión. */
+@utility fondo-banda {
+  @apply banda-tinta;
+  background:
+    radial-gradient(60% 80% at 100% 0%, color-mix(in srgb, var(--color-acento) 14%, transparent) 0%, transparent 70%),
+    linear-gradient(color-mix(in srgb, var(--color-fondo) 82%, transparent), color-mix(in srgb, var(--color-fondo) 90%, transparent)),
+    var(--f-banda) center / cover no-repeat,
+    var(--color-fondo);
+}
+
+/* Sección alterna: un tono más que la página, para que el ojo lea el cambio
+   de bloque. Alternar siempre lisa / profunda. */
+@utility fondo-profundo {
+  background:
+    linear-gradient(color-mix(in srgb, var(--color-superficie) 88%, transparent), color-mix(in srgb, var(--color-superficie) 92%, transparent)),
+    var(--f-profundo) center / cover no-repeat,
+    var(--color-superficie);
+}
+
+/* El cierre de la landing: banda de tinta con el toque del acento desde abajo. */
+@utility fondo-vision {
+  @apply banda-tinta;
+  background:
+    radial-gradient(70% 80% at 0% 100%, color-mix(in srgb, var(--color-acento) 16%, transparent) 0%, transparent 70%),
+    linear-gradient(color-mix(in srgb, var(--color-fondo) 82%, transparent), color-mix(in srgb, var(--color-fondo) 90%, transparent)),
+    var(--f-cierre) center / cover no-repeat,
+    var(--color-fondo);
+}
+
+/* El hero de la oferta. */
+@utility fondo-nebulosa {
+  background:
+    radial-gradient(80% 70% at 50% 0%, color-mix(in srgb, var(--color-acento) 18%, transparent) 0%, transparent 70%),
+    linear-gradient(color-mix(in srgb, var(--color-fondo) 86%, transparent), color-mix(in srgb, var(--color-fondo) 92%, transparent)),
+    var(--f-oferta) center / cover no-repeat,
+    var(--color-fondo);
+}
+
+/* Tarjeta: fondo liso, borde fino y una sombra apenas visible. */
+@utility panel {
+  background: var(--color-tarjeta);
+  border: 1px solid var(--color-linea);
+  border-radius: 16px;
+  box-shadow:
+    0 1px 2px rgba(21, 24, 26, 0.04),
+    0 12px 32px -14px rgba(21, 24, 26, 0.16);
+}
+
+/* Botón primario: color de acento, esquinas suaves, sin brillos. */
+@utility boton-acento {
+  display: block;
+  width: 100%;
+  text-align: center;
+  background: var(--color-acento);
+  color: var(--color-sobre-acento);
+  border: 0;
+  border-radius: 12px;
+  padding: 1.05rem 1.75rem;
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: 0.005em;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+  cursor: pointer;
+}
+
+.boton-acento:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-acento) 86%, #000);
+}
+
+.boton-acento:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.boton-acento:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.boton-acento:focus-visible,
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--color-acento) 55%, transparent);
+  outline-offset: 3px;
+}
+
+@utility cifra {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "name": "plantilla-webinar-supabase",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "node scripts/publicar-manual.mjs && next build",
+    "manual": "node scripts/publicar-manual.mjs --forzar",
+    "capturas": "node scripts/capturas-manual.mjs",
+    "start": "next start",
+    "instalar": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/instalar.ts",
+    "diagnostico": "node scripts/diagnostico.mjs",
+    "estado": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/estado.ts",
+    "revisar": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/revisar-plantilla.ts",
+    "verificar": "tsc --noEmit && node scripts/probar-horario.ts && node scripts/probar-parseo.ts && node scripts/probar-puerta.ts && node scripts/probar-red.ts && node scripts/probar-intentos.ts && node scripts/probar-correos.ts",
+    "probar:horario": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/probar-horario.ts",
+    "probar:parseo": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/probar-parseo.ts",
+    "probar:puerta": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/probar-puerta.ts",
+    "probar:red": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/probar-red.ts",
+    "probar:intentos": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/probar-intentos.ts",
+    "probar:movil": "node scripts/probar-movil.mjs",
+    "probar:embudo": "node scripts/probar-embudo.mjs",
+    "subir-env": "node scripts/subir-env.mjs",
+    "recordatorios": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/recordatorios.ts",
+    "probar:correos": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/probar-correos.ts"
+  },
+  "dependencies": {
+    "mercadopago": "^3.6.1",
+    "next": "16.3.5",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "playwright": "^1.62.1",
+    "tailwindcss": "^4",
+    "typescript": "^5",
+    "pg": "^8.23.1",
+    "@types/pg": "^8.23.1"
+  },
+  "description": "Embudo de webinar en vivo: Next.js + Supabase + Resend. Registro, correos automáticos, puerta de la sala, oferta y panel.",
+  "engines": {
+    "node": ">=22.18"
+  }
+}
